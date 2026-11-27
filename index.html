@@ -6,7 +6,10 @@
   <meta name="theme-color" content="#faf7f2">
   <meta name="description" content="Sammle deine Weihnachtswünsche, Produktlinks und Favoriten auf einer persönlichen Wunschliste.">
   <title>Meine Weihnachtswunschliste</title>
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-WmZIOUyaOZZaDCkK/eg4gfshVO9qAKnepoZ9UPBrXNY='; style-src 'unsafe-inline'; img-src data: https: http:; connect-src https:; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <!-- Einmalige Einrichtung. Hier Projekt-URL und Publishable Key einsetzen. -->
+  <meta name="wishlist-supabase-url" content="">
+  <meta name="wishlist-supabase-key" content="">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-6IutWioT7VZ65f3gF/vHuvitbpQjTzJ3tPS5l54mWh4=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js; style-src 'unsafe-inline'; img-src data: https: http:; connect-src https:; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="referrer" content="no-referrer">
   <link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAALYSURBVHhe7Zi/axRBFMfzJ1lZaaONNrEQQbEQCxEsRDA2sQkWhxALxYB2IioIir8QNSAHYgieB+ZETYokEOJvJZwGYlCEke/KHbPfmXF3ds65C/OKDyFv582+95nZ2WOHbm7aqlJmiAOpIQI4kBoigAOpIQI4kBoigAOpIQI4kBoigAOpIQI4kBo9E/B4zwH15OCRjLtbdhjXe8Htzdu79wB8vQrBAh7s3K2+TE0ptfY9x8rzhpo+esIYXwU0+6leN+7Rbs2o+v5DxngfggW8fzhpFNarIieH91nl8vyc50OQgPvbho2CXMyev2Dk/4vm6Jj69fmDMY+NqoJBkAA8k3ohL8Zq2VmAZm3F47EoOh8w5+K160bu7/ZXNX/pStYs0K+FnAdBAsDawny3kNW5N90G8RciuBFsWZwbPA9A87ZnfenGrWy3dcbpjwXE6Nd8CRbw6sy5XLFoQF9lrNb626XcGEjDTtHnQQ7k6OOwi/Ao6ON4d+AM4pp8CBaAVcPK60Xhf/0NgBXXd0qnORxyuO5qXt/aEIlHiMe4dlNZggUANGJ75tEUVhAN2pqElEe79hqNdXYI5DaOn7S+abD1nx4+ZtTii7cAGOdiSvNj1YxZKTvOxPdAjCvA4JslVkCBxA0mAA1ZYgFEF9Cqjed+nzMzp05nr7GVZlOtL+ffBn8xd8HPj+9Uu9VSy3fuqddnJ4w5dXBG9FWA7w0BDs1nI6O5eV7Wxiv9ogutpy8CBmkeEcCBIkJvOGjziAAOFME3HDREgAj4zwL4w2RjJP9DZOHy1eydXsTcxMVc3mLJvFnKQ0yvp+iDC+MtgOEdUXYFYue5EAEc8KVqQbHzXIgADvhStaDYeS5EAAd8qVpQ7DwXIoADvlQtKHaeCxHAAV+qFhQ7z4UI4IAvVQuKneei5wJiIwJEQJ8F8AeS2Ph+AGGCBWx0RAAHUkMEcCA1RAAHUkMEcCA1/gD0To+chcGC5QAAAABJRU5ErkJggg==">
   <style>
@@ -212,12 +215,21 @@ button, a, input, textarea, select, summary { -webkit-tap-highlight-color: trans
 .text-button { padding: 0; border: 0; background: transparent; color: var(--red-deep); text-align: left; text-decoration: underline; text-underline-offset: 2px; }
 .form-error { margin: 10px 0 0; color: var(--red-deep); }
 button:disabled { opacity: .6; cursor: wait; }
+#account-button.connected { color: #255743; border-color: #c8dfd4; background: #f0f8f2; }
+#account-login .field-help { margin-top: 6px; }
+#account-setup { font-size: .875rem; }
+#account-setup summary { cursor: pointer; }
+#account-schema { overflow: auto; max-height: 190px; padding: 10px; background: var(--paper); border-radius: 8px; }
 
 @media (max-width: 445px) {
   .header-actions { gap: 5px; }
   .header-actions button { padding-inline: 8px; gap: 5px; }
   #snow-label { display: none; }
   #snow-toggle { min-width: 37px; justify-content: center; }
+}
+@media (max-width: 375px) {
+  #sync-button { min-width: 34px; justify-content: center; }
+  #sync-button span:last-child { display: none; }
 }
 @media (max-width: 335px) {
   .brand { font-size: .96rem; gap: 5px; }
@@ -235,7 +247,8 @@ button:disabled { opacity: .6; cursor: wait; }
         <span>Wunschzettel</span>
       </a>
       <div class="header-actions">
-        <button class="snow-toggle" id="sync-button" type="button"><span data-icon="sync" aria-hidden="true"></span><span>GitHub Sync</span></button>
+        <button class="snow-toggle" id="account-button" type="button"><span data-icon="lock" aria-hidden="true"></span><span id="account-button-label">Anmelden</span></button>
+        <button class="snow-toggle" id="sync-button" type="button" aria-label="GitHub Sync"><span data-icon="sync" aria-hidden="true"></span><span>GitHub Sync</span></button>
         <button class="snow-toggle" id="snow-toggle" type="button" aria-label="Schneefall" aria-pressed="true">
           <span data-icon="snow" aria-hidden="true"></span><span id="snow-label">Schnee an</span>
         </button>
@@ -282,8 +295,8 @@ button:disabled { opacity: .6; cursor: wait; }
         </div>
       </div>
       <div class="sync-prompt" id="sync-prompt" hidden>
-        <p>Verbinde dieses Gerät mit deinem Daten-Repository, um deine Wunschliste zu laden.</p>
-        <button class="primary" id="unlock-sync" type="button">Mit GitHub verbinden</button>
+        <p id="sync-prompt-text">Melde dich an, um deine Wunschliste zu laden.</p>
+        <button class="primary" id="unlock-sync" type="button">Anmelden</button>
       </div>
       <div class="wish-grid" id="wish-grid"></div>
       <p class="empty-favorites" id="empty-favorites" hidden><span data-icon="heart" aria-hidden="true"></span> Tippe auf ein Herz, um einen Wunsch zu deinen Favoriten hinzuzufügen.</p>
@@ -335,7 +348,7 @@ button:disabled { opacity: .6; cursor: wait; }
       <div class="form-content sync-form-content">
         <p id="sync-message" class="sync-message" role="status"></p>
         <div id="sync-credentials">
-          <p>Verwende ein privates GitHub-Daten-Repository mit einer README. Lokale Wünsche werden beim ersten Verbinden übernommen.</p>
+          <p id="sync-credentials-note">Verwende ein privates GitHub-Daten-Repository mit einer README. Lokale Wünsche werden beim ersten Verbinden übernommen.</p>
           <label for="sync-repo">Daten-Repository</label>
           <input id="sync-repo" placeholder="benutzername/wunschliste-daten" autocomplete="off" autocapitalize="none" spellcheck="false" required maxlength="145">
           <label for="sync-token">GitHub-Token</label>
@@ -349,6 +362,72 @@ button:disabled { opacity: .6; cursor: wait; }
         <button class="secondary" id="disconnect-sync" type="button" hidden>Verbindung trennen</button>
         <button class="primary" id="refresh-sync" type="button" hidden><span data-icon="sync" aria-hidden="true"></span> Jetzt aktualisieren</button>
         <button class="primary" id="connect-sync" type="submit">Mit GitHub verbinden</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="account-dialog" class="dialog" aria-labelledby="account-title">
+    <form id="account-form">
+      <div class="dialog-header">
+        <div><span class="dialog-icon" data-icon="lock" aria-hidden="true"></span><h2 id="account-title">Anmelden per E-Mail</h2></div>
+        <button class="icon-button" id="close-account" type="button" aria-label="Schließen"><span data-icon="close" aria-hidden="true"></span></button>
+      </div>
+      <div class="form-content sync-form-content">
+        <p id="account-message" class="sync-message" role="status" hidden></p>
+        <div id="account-login" hidden>
+          <label for="account-email">E-Mail-Adresse</label>
+          <input id="account-email" type="email" autocomplete="email" required maxlength="254" disabled>
+          <p class="field-help">Öffne den Anmeldelink im selben Browser, in dem du ihn angefordert hast.</p>
+        </div>
+        <div id="account-details" hidden>
+          <p id="account-user"></p>
+          <button class="secondary" id="import-local" type="button" hidden>Lokale Wünsche übernehmen</button>
+        </div>
+        <details id="account-setup">
+          <summary>E-Mail-Anmeldung einrichten</summary>
+          <ol>
+            <li>Führe das SQL unten im SQL Editor deines Supabase-Projekts aus.</li>
+            <li>Trage die GitHub-Pages-Adresse unter Authentication → URL Configuration als Site URL und Redirect URL ein.</li>
+            <li>Lege in Authentication → Users die E-Mail-Adresse als bestätigten Benutzer an und deaktiviere öffentliche Registrierungen in den Auth-Einstellungen.</li>
+            <li>Trage die Projekt-URL und den Publishable Key in den beiden entsprechend benannten Meta-Feldern am Anfang der HTML-Datei ein. Lade die Datei anschließend auf GitHub hoch.</li>
+          </ol>
+          <p class="field-help">Zum Testen kannst du die E-Mail-Adresse deines Supabase-Teams verwenden. Für andere Adressen richte in Supabase einen eigenen SMTP-Dienst ein.</p>
+          <button class="secondary" id="copy-account-schema" type="button">SQL kopieren</button>
+          <pre id="account-schema" tabindex="0">begin;
+
+create table if not exists public.wishlist_accounts (
+  owner_id uuid primary key references auth.users(id) on delete cascade,
+  revision integer not null check (revision &gt; 0),
+  document jsonb not null check (
+    jsonb_typeof(document) = 'object'
+    and document @&gt; '{"version": 1}'::jsonb
+    and document ? 'wishes' and jsonb_typeof(document -&gt; 'wishes') = 'array'
+    and document ? 'deleted' and jsonb_typeof(document -&gt; 'deleted') = 'array'
+    and octet_length(document::text) &lt;= 1000000
+  )
+);
+
+alter table public.wishlist_accounts enable row level security;
+revoke all on public.wishlist_accounts from public, anon, authenticated;
+grant select, insert, update on public.wishlist_accounts to authenticated;
+
+drop policy if exists wishlist_owner_select on public.wishlist_accounts;
+create policy wishlist_owner_select on public.wishlist_accounts
+  for select to authenticated using ((select auth.uid()) = owner_id);
+drop policy if exists wishlist_owner_insert on public.wishlist_accounts;
+create policy wishlist_owner_insert on public.wishlist_accounts
+  for insert to authenticated with check ((select auth.uid()) = owner_id);
+drop policy if exists wishlist_owner_update on public.wishlist_accounts;
+create policy wishlist_owner_update on public.wishlist_accounts
+  for update to authenticated using ((select auth.uid()) = owner_id)
+  with check ((select auth.uid()) = owner_id);
+
+commit;</pre>
+        </details>
+      </div>
+      <div class="dialog-footer">
+        <button class="secondary" id="logout-account" type="button" hidden>Abmelden</button>
+        <button class="primary" id="send-login" type="submit" hidden>Anmeldelink senden</button>
       </div>
     </form>
   </dialog>
@@ -526,15 +605,19 @@ async function openGithub(input, token) {
   return { repository, token, branch: meta.default_branch };
 }
 
+function validWishlistDocument(state) {
+  return state?.version === 1 && Array.isArray(state.wishes) && Array.isArray(state.deleted)
+      && state.wishes.every((wish) => wish && typeof wish.id === 'string' && typeof wish.title === 'string' && Number.isFinite(wish.createdAt)
+        && ['link', 'image', 'note'].every((field) => wish[field] == null || typeof wish[field] === 'string')
+        && (wish.price == null || Number.isSafeInteger(wish.price)))
+      && state.deleted.every((id) => typeof id === 'string');
+}
+
 function decodeGithubFile(content) {
   try {
     const bytes = Uint8Array.from(atob(content.replace(/\s/g, '')), (char) => char.charCodeAt(0));
     const state = JSON.parse(new TextDecoder().decode(bytes));
-    if (state.version === 1 && Array.isArray(state.wishes) && Array.isArray(state.deleted)
-      && state.wishes.every((wish) => wish && typeof wish.id === 'string' && typeof wish.title === 'string' && Number.isFinite(wish.createdAt)
-        && ['link', 'image', 'note'].every((field) => wish[field] == null || typeof wish[field] === 'string')
-        && (wish.price == null || Number.isSafeInteger(wish.price)))
-      && state.deleted.every((id) => typeof id === 'string')) return state;
+    if (validWishlistDocument(state)) return state;
   } catch { /* An unrelated or invalid file must never be silently overwritten. */ }
   throw new Error('wunschliste.json hat ein unbekanntes Format. Die Datei wurde nicht verändert.');
 }
@@ -617,6 +700,76 @@ async function writeGithub(connection, operation, request = githubRequest, read 
   }
 }
 
+const supabaseSdk = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js';
+const accountTable = 'wishlist_accounts';
+
+function accountSettings(url, key) {
+  const normalizedUrl = url.trim().replace(/\/+$/, '');
+  const normalizedKey = key.trim();
+  return /^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(normalizedUrl)
+    && /^sb_publishable_[a-z0-9_-]+$/i.test(normalizedKey)
+    ? { url: normalizedUrl, key: normalizedKey } : null;
+}
+
+function loadAccountSdk() {
+  if (globalThis.supabase?.createClient) return Promise.resolve(globalThis.supabase);
+  return new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = supabaseSdk;
+    script.referrerPolicy = 'no-referrer';
+    script.onload = () => globalThis.supabase?.createClient
+      ? resolve(globalThis.supabase) : reject(new Error('Der Anmeldedienst konnte nicht geladen werden.'));
+    script.onerror = () => { script.remove(); reject(new Error('Der Anmeldedienst ist gerade nicht erreichbar.')); };
+    document.head.append(script);
+  });
+}
+
+function accountDataError(error) {
+  if (error.code === 'PGRST205' || error.code === '42P01') return new Error('Die Datenbanktabelle fehlt. Führe das SQL aus der Einrichtung im Supabase SQL Editor aus.');
+  if (error.code === '42501') return new Error('Der Datenbankzugriff wurde verweigert. Prüfe die Einrichtung und deine Anmeldung.');
+  return new Error('Die Wunschliste konnte nicht mit Supabase synchronisiert werden.');
+}
+
+function requestAccountLink(client, email, currentUrl) {
+  const redirect = new URL(currentUrl);
+  redirect.search = '';
+  redirect.hash = '';
+  redirect.pathname = redirect.pathname.replace(/index\.html$/i, '');
+  return client.auth.signInWithOtp({ email, options: { emailRedirectTo: redirect.href, shouldCreateUser: false } });
+}
+
+async function readAccount(target) {
+  const { data, error } = await target.client.from(accountTable).select('revision,document')
+    .eq('owner_id', target.userId).maybeSingle();
+  if (error) throw accountDataError(error);
+  if (!data) return { state: freshDocument(), revision: 0 };
+  if (!validWishlistDocument(data.document) || !Number.isSafeInteger(data.revision) || data.revision < 1) {
+    throw new Error('Die gespeicherte Wunschliste hat ein unbekanntes Format.');
+  }
+  return { state: data.document, revision: data.revision };
+}
+
+async function writeAccount(target, operation) {
+  for (let attempt = 0; attempt < 4; attempt += 1) {
+    const { state, revision } = await readAccount(target);
+    if (target.revoked) throw new Error('Melde dich erneut an, um diese Änderung zu speichern.');
+    const next = applyWishOperation(state, operation);
+    if (next === state) return next;
+    const row = { document: next, revision: revision + 1 };
+    if (revision === 0) {
+      const { error } = await target.client.from(accountTable).insert({ ...row, owner_id: target.userId });
+      if (!error) return next;
+      if (error.code !== '23505') throw accountDataError(error);
+    } else {
+      const { data, error } = await target.client.from(accountTable).update(row)
+        .eq('owner_id', target.userId).eq('revision', revision).select('revision');
+      if (error) throw accountDataError(error);
+      if (data?.length === 1) return next;
+    }
+  }
+  throw new Error('Die Liste wurde gerade auf einem anderen Gerät geändert. Versuche es erneut.');
+}
+
 const icons = {
   gift: '<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v9h14v-9M12 8v13m0-13H7.5A2.5 2.5 0 1 1 10 5.5L12 8Zm0 0h4.5A2.5 2.5 0 1 0 14 5.5L12 8Z"/>',
   snow: '<path d="M12 2v20M3.34 7l17.32 10M3.34 17 20.66 7M9 4l3 3 3-3m-6 16 3-3 3 3M3.57 10.6l4.1-1.1-1.1-4.1m10.86 13.2-1.1-4.1 4.1-1.1m0-2.8-4.1-1.1 1.1-4.1M6.57 18.6l1.1-4.1-4.1-1.1"/>',
@@ -655,6 +808,15 @@ const snowKey = `${storageKey}.snow`;
 const repoKey = `${storageKey}.github.${location.pathname.replace(/index\.html$/i, '')}`;
 const microlinkKey = `${repoKey}.microlink`;
 const syncDialog = $('sync-dialog');
+const accountDialog = $('account-dialog');
+const accountSetup = accountSettings(
+  document.querySelector('meta[name="wishlist-supabase-url"]').content,
+  document.querySelector('meta[name="wishlist-supabase-key"]').content,
+);
+let accountClientPromise;
+let accountStatus = '';
+let accountAuthEvent = 0;
+let accountBusy = false;
 const asset = (name) => bundledImages[name];
 const examples = [
   { id: 'example-headphones', title: 'Kabellose Kopfhörer', note: 'Für Musik und ruhige Winterabende.', price: 14999, image: asset('kopfhoerer.jpg'), createdAt: 3, example: true },
@@ -703,7 +865,7 @@ function setWishes(next) {
 
 async function saveOperation(operation) {
   if (!connection) {
-    if (rememberedRepo) throw new Error('Verbinde zuerst dieses Gerät mit GitHub.');
+    if (accountSetup || rememberedRepo) throw new Error('Melde dich an, um einen Wunsch zu speichern.');
     const next = applyWishOperation({ ...freshDocument(), wishes }, operation);
     return setWishes(next.wishes);
   }
@@ -711,7 +873,8 @@ async function saveOperation(operation) {
   changeNumber += 1;
   cloudWrites += 1;
   const queued = writing.then(async () => {
-    const next = await writeGithub(target, operation);
+    if (connection !== target) throw new Error('Die Verbindung wurde geändert. Wiederhole die Änderung.');
+    const next = target.kind === 'account' ? await writeAccount(target, operation) : await writeGithub(target, operation);
     if (connection === target) wishes = next.wishes;
     return true;
   }).finally(() => {
@@ -830,10 +993,13 @@ function wishCard(wish) {
 }
 
 function render() {
-  const locked = Boolean(rememberedRepo && !connection);
+  const locked = Boolean((accountSetup || rememberedRepo) && !connection);
   $('sync-prompt').hidden = !locked;
+  $('sync-prompt-text').textContent = accountSetup ? 'Melde dich per E-Mail an, um deine gespeicherte Wunschliste zu öffnen.' : 'Verbinde GitHub, um deine gespeicherte Wunschliste zu öffnen.';
+  $('unlock-sync').textContent = accountSetup ? 'Anmelden' : 'Mit GitHub verbinden';
   document.querySelector('.filters').hidden = locked;
-  $('storage-label').textContent = connection
+  $('storage-label').textContent = connection?.kind === 'account'
+    ? 'Deine Wünsche sind mit deinem Konto synchronisiert.' : connection
     ? 'Wünsche werden im privaten GitHub-Repository gespeichert.'
     : locked ? 'Verbinde GitHub, um deine gespeicherte Liste zu öffnen.'
       : 'Deine Wünsche werden in diesem Browser gespeichert.';
@@ -940,7 +1106,7 @@ function queuePreview(delay = 450) {
 }
 
 function openDialog(wish, trigger) {
-  if (rememberedRepo && !connection) { showSync(); return; }
+  if (!connection && (accountSetup || rememberedRepo)) { if (accountSetup) showAccount(); else showSync(); return; }
   form.reset();
   showError('wish-error');
   for (const id of ['title', 'link', 'price', 'image-link']) $(id).setCustomValidity('');
@@ -1090,7 +1256,12 @@ function updateCountdown() {
 }
 
 function renderSync(message = '') {
-  const connected = Boolean(connection);
+  const connected = Boolean(connection && connection.kind !== 'account');
+  const importing = connection?.kind === 'account';
+  $('sync-credentials-note').textContent = importing
+    ? 'Hier kannst du deine bisherige GitHub-Liste einmalig in dein E-Mail-Konto übernehmen.'
+    : 'Verwende ein privates GitHub-Daten-Repository mit einer README. Lokale Wünsche werden beim ersten Verbinden übernommen.';
+  $('connect-sync').textContent = importing ? 'GitHub-Wünsche übernehmen' : 'Mit GitHub verbinden';
   $('sync-button').classList.toggle('connected', connected);
   $('sync-credentials').hidden = connected;
   for (const id of ['sync-repo', 'sync-token']) $(id).disabled = connected;
@@ -1113,14 +1284,126 @@ function hideSync() {
   if (!connectionBusy) syncDialog.close();
 }
 
-async function refreshGithub(manual = false) {
+function renderAccount(message = accountStatus) {
+  const account = connection?.kind === 'account' ? connection : null;
+  const canLogin = Boolean(accountSetup && !account);
+  $('account-login').hidden = !canLogin;
+  $('account-email').disabled = !canLogin;
+  $('send-login').hidden = !canLogin;
+  $('send-login').disabled = accountBusy;
+  $('account-details').hidden = !account;
+  $('account-user').textContent = account?.email || '';
+  $('import-local').hidden = !account || !readWishes().some((wish) => !wish.example);
+  $('logout-account').hidden = !account;
+  $('account-button').classList.toggle('connected', Boolean(account));
+  $('account-button-label').textContent = account ? 'Konto' : 'Anmelden';
+  showError('account-message', message || (!accountSetup ? 'Die E-Mail-Anmeldung braucht einmalig dein Supabase-Projekt.' : ''));
+}
+
+function showAccount() {
+  renderAccount();
+  if (!accountSetup) $('account-setup').open = true;
+  if (!accountDialog.open) accountDialog.showModal();
+}
+
+function startAccountClient() {
+  if (accountClientPromise) return accountClientPromise;
+  accountClientPromise = loadAccountSdk().then(({ createClient }) => {
+    const project = new URL(accountSetup.url).hostname;
+    const client = createClient(accountSetup.url, accountSetup.key, { auth: {
+      flowType: 'pkce', detectSessionInUrl: true, persistSession: true, autoRefreshToken: true,
+      storageKey: `wishlist-auth.${project}.${location.pathname.replace(/index\.html$/i, '')}`,
+    } });
+    client.auth.onAuthStateChange((_event, session) => {
+      const received = ++accountAuthEvent;
+      setTimeout(() => { if (received === accountAuthEvent) applyAccountSession(client, session); }, 0);
+    });
+    return client;
+  }).catch((error) => { accountClientPromise = null; throw error; });
+  return accountClientPromise;
+}
+
+function applyAccountSession(client, session) {
+  const previous = connection?.kind === 'account' ? connection : null;
+  const user = session?.user;
+  if (!user?.id && !previous) return;
+  if (user?.id && previous?.userId === user.id) return;
+  if (previous) previous.revoked = true;
+  if (dialog.open) closeDialog();
+  if (deleteDialog.open) deleteDialog.close();
+  connection = user?.id ? { kind: 'account', client, userId: user.id, email: user.email } : null;
+  changeNumber += 1;
+  wishes = [];
+  accountStatus = '';
+  setFilter('all');
+  renderSync();
+  renderAccount();
+  if (connection) {
+    if (accountDialog.open) accountDialog.close();
+    void refreshWishlist();
+  }
+}
+
+$('account-button').addEventListener('click', showAccount);
+$('close-account').addEventListener('click', () => accountDialog.close());
+$('account-form').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  if (!accountSetup || accountBusy || connection?.kind === 'account') return;
+  const email = $('account-email').value.trim();
+  accountBusy = true;
+  renderAccount('Anmeldelink wird angefordert …');
+  try {
+    if (location.protocol !== 'https:') throw new Error('Öffne die Wunschliste über ihre HTTPS-Adresse auf GitHub Pages.');
+    const client = await startAccountClient();
+    const { error } = await requestAccountLink(client, email, location.href);
+    if (error) throw new Error('Der Link konnte nicht gesendet werden. Prüfe, ob deine E-Mail-Adresse in Supabase freigeschaltet ist. Warte bei einem erneuten Versuch kurz.');
+    accountStatus = 'Schau in deinen Posteingang und öffne den Link in diesem Browser.';
+  } catch (error) { accountStatus = error.message; }
+  finally { accountBusy = false; renderAccount(); }
+});
+$('logout-account').addEventListener('click', async () => {
+  const target = connection;
+  if (target?.kind !== 'account' || cloudWrites || accountBusy) return;
+  $('logout-account').disabled = true;
+  try {
+    const { error } = await target.client.auth.signOut({ scope: 'local' });
+    if (error) throw error;
+    if (connection === target) applyAccountSession(target.client, null);
+    accountDialog.close();
+  } catch { renderAccount('Abmelden fehlgeschlagen. Versuche es erneut.'); }
+  finally { $('logout-account').disabled = false; }
+});
+$('import-local').addEventListener('click', async () => {
+  if (connection?.kind !== 'account') return;
+  $('import-local').disabled = true;
+  try {
+    await saveOperation({ type: 'import', wishes: readWishes() });
+    render();
+    renderAccount('Lokale Wünsche übernommen.');
+  } catch (error) { renderAccount(error.message); }
+  finally { $('import-local').disabled = false; }
+});
+$('copy-account-schema').addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText($('account-schema').textContent.trim());
+    renderAccount('SQL kopiert.');
+  } catch { renderAccount('Markiere den SQL-Text und kopiere ihn manuell.'); }
+});
+
+async function refreshWishlist(manual = false) {
   const target = connection;
   if (!target || cloudWrites) return;
   const observedChange = changeNumber;
   if (manual) $('refresh-sync').disabled = true;
   try {
-    const { state } = await readGithub(target);
+    const { state } = target.kind === 'account' ? await readAccount(target) : await readGithub(target);
     if (connection !== target || changeNumber !== observedChange) return;
+    if (target.kind === 'account' && !target.loaded) {
+      target.loaded = true;
+      accountStatus = '';
+      renderAccount();
+      render();
+    }
     if (JSON.stringify(wishes) !== JSON.stringify(state.wishes)) {
       wishes = state.wishes;
       render();
@@ -1128,12 +1411,18 @@ async function refreshGithub(manual = false) {
     if (manual) renderSync(`Aktualisiert · ${target.repository}`);
   } catch (error) {
     if (connection === target && manual) renderSync(error.message);
+    if (connection === target && target.kind === 'account' && !target.loaded) {
+      accountStatus = error.message;
+      renderAccount(accountStatus);
+      $('storage-label').textContent = accountStatus;
+    }
   } finally { if (manual) $('refresh-sync').disabled = false; }
 }
 
 $('sync-form').addEventListener('submit', async (event) => {
   event.preventDefault();
-  if (connection || connectionBusy) return;
+  const account = connection?.kind === 'account' ? connection : null;
+  if ((connection && !account) || connectionBusy) return;
   const repository = $('sync-repo').value;
   let token = $('sync-token').value.trim();
   $('sync-token').value = '';
@@ -1143,8 +1432,19 @@ $('sync-form').addEventListener('submit', async (event) => {
   try {
     const target = await openGithub(repository, token);
     token = '';
+    if (account) {
+      const { state } = await readGithub(target);
+      if (connection !== account) throw new Error('Melde dich erneut an, um deine Wünsche zu übernehmen.');
+      await saveOperation({ type: 'import', wishes: state.wishes });
+      render();
+      announce('GitHub-Wünsche übernommen.');
+      syncDialog.close();
+      return;
+    }
     const local = readWishes().filter((wish) => !wish.example);
+    if (connection) throw new Error('Die Anmeldung wurde geändert. Öffne GitHub Sync erneut, um die Wünsche zu übernehmen.');
     const state = await writeGithub(target, { type: 'import', wishes: local });
+    if (connection) throw new Error('Öffne GitHub Sync erneut, um die Wünsche in dein Konto zu übernehmen.');
     rememberedRepo = target.repository;
     try { localStorage.setItem(repoKey, rememberedRepo); } catch { /* The current tab remains connected. */ }
     connection = target;
@@ -1163,12 +1463,12 @@ $('sync-form').addEventListener('submit', async (event) => {
 });
 
 $('sync-button').addEventListener('click', () => showSync());
-$('unlock-sync').addEventListener('click', () => showSync());
+$('unlock-sync').addEventListener('click', () => accountSetup ? showAccount() : showSync());
 $('enable-previews').addEventListener('click', () => showSync(true));
 $('close-sync').addEventListener('click', hideSync);
 syncDialog.addEventListener('cancel', (event) => { event.preventDefault(); hideSync(); });
 syncDialog.addEventListener('close', () => { $('sync-token').value = ''; });
-$('refresh-sync').addEventListener('click', () => void refreshGithub(true));
+$('refresh-sync').addEventListener('click', () => void refreshWishlist(true));
 $('disconnect-sync').addEventListener('click', () => {
   if (cloudWrites) { renderSync('Warte, bis die aktuelle Änderung gespeichert ist.'); return; }
   connection = null;
@@ -1183,9 +1483,9 @@ $('use-microlink').addEventListener('change', (event) => {
   try { localStorage.setItem(microlinkKey, useMicrolink ? '1' : '0'); } catch { /* Current-tab preference. */ }
   if (dialog.open) queuePreview(0);
 });
-window.addEventListener('focus', () => void refreshGithub());
-document.addEventListener('visibilitychange', () => { if (!document.hidden) void refreshGithub(); });
-setInterval(() => { if (!document.hidden) void refreshGithub(); }, 30000);
+window.addEventListener('focus', () => void refreshWishlist());
+document.addEventListener('visibilitychange', () => { if (!document.hidden) void refreshWishlist(); });
+setInterval(() => { if (!document.hidden) void refreshWishlist(); }, 30000);
 
 document.addEventListener('click', (event) => {
   const add = event.target.closest('[data-add]');
@@ -1246,7 +1546,19 @@ makeSnow();
 updateCountdown();
 setInterval(updateCountdown, 60000);
 renderSync();
+renderAccount();
 render();
+if (accountSetup) {
+  const callback = new URL(location.href);
+  void startAccountClient().then(async (client) => {
+    if (!callback.searchParams.has('code') && !callback.searchParams.has('error') && !callback.hash.includes('error=')) return;
+    const { error } = await client.auth.initialize();
+    if (error || callback.searchParams.has('error') || callback.hash.includes('error=')) {
+      accountStatus = 'Der Anmeldelink ist abgelaufen oder wurde in einem anderen Browser geöffnet. Fordere einen neuen Link an.';
+      showAccount();
+    }
+  }).catch((error) => { accountStatus = error.message; renderAccount(); });
+}
 
 </script>
 </body>
